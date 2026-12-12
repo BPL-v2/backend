@@ -520,6 +520,9 @@ type Character struct {
 
 	// Skills PoE2 only
 	Skills *[]Item `json:"skills,omitempty"`
+
+	// Wickerman PoE1 only
+	Wickerman *[]Item `json:"wickerman,omitempty"`
 }
 
 // CharacterMetadata defines model for CharacterMetadata.
@@ -805,7 +808,7 @@ type Item struct {
 	// Desecrated PoE2 only; always true if present
 	Desecrated *bool `json:"desecrated,omitempty"`
 
-	// DoubleCorrupted PoE2 only; always true if present
+	// DoubleCorrupted always true if present
 	DoubleCorrupted *bool `json:"doubleCorrupted,omitempty"`
 
 	// Duplicated always true if present
@@ -963,12 +966,10 @@ type Item struct {
 	Tangled *bool `json:"tangled,omitempty"`
 
 	// ThRaceReward always true if present
-	ThRaceReward  *bool               `json:"thRaceReward,omitempty"`
-	TypeLine      string              `binding:"required" json:"typeLine"`
-	UltimatumMods *[]ItemUltimatumMod `json:"ultimatumMods,omitempty"`
-
-	// UnidentifiedTier PoE2 only
-	UnidentifiedTier *int `json:"unidentifiedTier,omitempty"`
+	ThRaceReward     *bool               `json:"thRaceReward,omitempty"`
+	TypeLine         string              `binding:"required" json:"typeLine"`
+	UltimatumMods    *[]ItemUltimatumMod `json:"ultimatumMods,omitempty"`
+	UnidentifiedTier *int                `json:"unidentifiedTier,omitempty"`
 
 	// Unmodifiable always true if present
 	Unmodifiable *bool `json:"unmodifiable,omitempty"`
@@ -1122,6 +1123,9 @@ type ItemModFlags struct {
 
 	// Mutated always true if present
 	Mutated *bool `json:"mutated,omitempty"`
+
+	// Rareonly PoE1 only; always true if present
+	Rareonly *bool `json:"rareonly,omitempty"`
 
 	// Vestigial PoE1 only; always true if present
 	Vestigial *bool `json:"vestigial,omitempty"`
@@ -1306,6 +1310,9 @@ type LeagueAccount struct {
 type LeagueAccountAtlasPassiveTree struct {
 	Hashes []int  `binding:"required" json:"hashes"`
 	Name   string `binding:"required" json:"name"`
+
+	// Variants the key is the string value of the variant node's skill hash and the value is the selected effect hash
+	Variants map[string]int `binding:"required" json:"variants"`
 }
 
 // LeagueAccountMercenarie defines model for LeagueAccountMercenarie.
@@ -1422,6 +1429,9 @@ type PassiveNode struct {
 	AscendancyName  *string `json:"ascendancyName,omitempty"`
 	ClassStartIndex *int    `json:"classStartIndex,omitempty"`
 
+	// Connections edges from this node, including curves outside the group
+	Connections *[]PassiveNodeConnection `json:"connections,omitempty"`
+
 	// ExpansionJewel cluster jewel information
 	ExpansionJewel *PassiveNodeExpansionJewel `json:"expansionJewel,omitempty"`
 	FlavourText    *[]string                  `json:"flavourText,omitempty"`
@@ -1467,6 +1477,9 @@ type PassiveNode struct {
 	// IsMultipleChoiceOption always true if present
 	IsMultipleChoiceOption *bool `json:"isMultipleChoiceOption,omitempty"`
 
+	// IsMultipleChoiceVariant always true if present
+	IsMultipleChoiceVariant *bool `json:"isMultipleChoiceVariant,omitempty"`
+
 	// IsNotable always true if present
 	IsNotable *bool `json:"isNotable,omitempty"`
 
@@ -1498,7 +1511,23 @@ type PassiveNode struct {
 	Skill *string `json:"skill,omitempty"`
 
 	// Stats stat descriptions
-	Stats *[]string `json:"stats,omitempty"`
+	Stats          *[]string                   `json:"stats,omitempty"`
+	VariantEffects *[]PassiveNodeMasteryEffect `json:"variantEffects,omitempty"`
+}
+
+// PassiveNodeConnection defines model for PassiveNodeConnection.
+type PassiveNodeConnection struct {
+	// Orbit the orbit of this node around a point. 0 means a straight line
+	Orbit int `binding:"required" json:"orbit"`
+
+	// OrbitX omitted if the orbit is 0
+	OrbitX *float32 `json:"orbitX,omitempty"`
+
+	// OrbitY omitted if the orbit is 0
+	OrbitY *float32 `json:"orbitY,omitempty"`
+
+	// To skill hash
+	To int `binding:"required" json:"to"`
 }
 
 // PassiveNodeExpansionJewel defines model for PassiveNodeExpansionJewel.
