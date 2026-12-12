@@ -1,0 +1,13 @@
+# Generated assets, maintained by https://github.com/BPL-v2/assetgen.
+# .github/workflows/assets.yaml regenerates these daily and opens a PR when upstream data changed;
+# `make assets` (scripts/sync-assets.sh) does the same locally (needs Docker).
+# Each target only writes the paths it owns (poe-client: client/generated-types.go). Don't hand-edit
+# them, they get overwritten.
+
+# assetgen release used by the workflow and the script. Bump to upgrade.
+version: v0.3.0
+
+targets:
+  # Go models for GGG's PoE API, from https://github.com/Liberatorist/poe-openapi (PoE1 PC spec).
+  poe-client:
+    out: client

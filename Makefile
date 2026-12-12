@@ -56,6 +56,10 @@ help:
 	@echo "Documentation:"
 	@echo "  swagger       - Generate swagger documentation"
 	@echo ""
+	@echo "Generated code:"
+	@echo "  assets        - Regenerate assets.yaml targets (PoE API types) via assetgen (Docker)"
+	@echo "  assets-check  - Report whether generated assets are out of date"
+	@echo ""
 	@echo "Authentication:"
 	@echo "  create-token  - Create JWT token (usage: make create-token ID=1 PERMISSIONS=admin,manager)"
 	@echo ""
@@ -135,6 +139,15 @@ vet:
 swagger:
 	@echo "Generating Swagger documentation..."
 	./generate-spec.sh
+
+# Generated assets (see assets.yaml)
+.PHONY: assets
+assets:
+	./scripts/sync-assets.sh sync
+
+.PHONY: assets-check
+assets-check:
+	./scripts/sync-assets.sh check
 
 # Database targets
 .PHONY: migrate

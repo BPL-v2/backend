@@ -1,0 +1,14 @@
+name: Sync generated assets
+
+on:
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+jobs:
+  sync:
+    # The assetgen version itself is pinned in assets.yaml.
+    uses: BPL-v2/assetgen/.github/workflows/sync.yml@main
+    permissions:
+      contents: write
+      pull-requests: write
