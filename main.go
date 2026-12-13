@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bpl/client"
 	"bpl/config"
 	"bpl/controller"
 	_ "bpl/docs"
@@ -36,6 +37,12 @@ func main() {
 	// Load and validate configuration
 	cfg := config.Env()
 	config.InitLogger()
+	// Before anything else runs: controllers start background jobs that call
+	// third-party APIs with the users' stored tokens.
+	if cfg.BlockOutboundRequests {
+		client.BlockOutboundRequests()
+		slog.Warn("BLOCK_OUTBOUND_REQUESTS is set: HTTP requests to hosts other than localhost will fail")
+	}
 	db, err := config.InitDB(
 		cfg.DatabaseHost,
 		cfg.DatabasePort,

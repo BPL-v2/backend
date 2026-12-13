@@ -43,6 +43,10 @@ type Config struct {
 
 	// Other
 	KafkaBroker string
+	// BlockOutboundRequests makes every HTTP request to a host other than
+	// localhost fail. For local runs against a production dump, so stored
+	// user tokens are never sent to PoE, Discord, Twitch or anyone else.
+	BlockOutboundRequests bool
 }
 
 var (
@@ -88,7 +92,8 @@ func loadConfig() *Config {
 		NumberOfPoBReplicas: getEnvAsInt("POB_REPLICAS", 1),
 
 		// Other
-		KafkaBroker: getEnvWithDefault("KAFKA_BROKER", "localhost:9092"),
+		KafkaBroker:           getEnvWithDefault("KAFKA_BROKER", "localhost:9092"),
+		BlockOutboundRequests: getEnvWithDefault("BLOCK_OUTBOUND_REQUESTS", "false") == "true",
 	}
 
 	appConfig = config
