@@ -279,10 +279,7 @@ func StringArrayFieldGetter(field dbModel.ItemField) (func(item *clientModel.Ite
 		}, nil
 	case dbModel.VEILED_MODS:
 		return func(item *clientModel.Item) []string {
-			if item.VeiledMods != nil {
-				return *item.VeiledMods
-			}
-			return make([]string, 0)
+			return ModsToStringArray(item.VeiledMods)
 		}, nil
 	case dbModel.FRACTURED_MODS:
 		return func(item *clientModel.Item) []string {
