@@ -1,0 +1,67 @@
+name: CI
+
+# Runs on every pull request, and is called by deploy.yaml before each deploy.
+on:
+  pull_request:
+  workflow_call:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+        with:
+          fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+
+      - name: Build
+        run: go build ./...
+
+      - name: Run tests
+        run: go test -count=1 ./...
+
+  migrations:
+    name: Validate migrations on empty database
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: timescale/timescaledb:2.20.3-pg17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+
+      - name: Install goose
+        run: go install github.com/pressly/goose/v3/cmd/goose@latest
+
+      - name: Run migrations up
+        run: |
+          goose -dir migrations postgres \
+            "host=localhost port=5432 user=postgres password=postgres dbname=postgres sslmode=disable search_path=bpl2,public" \
+            up
+
+      - name: Show migration status
+        run: |
+          goose -dir migrations postgres \
+            "host=localhost port=5432 user=postgres password=postgres dbname=postgres sslmode=disable search_path=bpl2,public" \
+            status
