@@ -109,6 +109,27 @@ func (e CreateItemFilterRequestType) Valid() bool {
 	}
 }
 
+// Defines values for DataFaction.
+const (
+	Ezomyte  DataFaction = "Ezomyte"
+	Karui    DataFaction = "Karui"
+	Maraketh DataFaction = "Maraketh"
+)
+
+// Valid indicates whether the value is a known member of the DataFaction enum.
+func (e DataFaction) Valid() bool {
+	switch e {
+	case Ezomyte:
+		return true
+	case Karui:
+		return true
+	case Maraketh:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ErrorCode.
 const (
 	N200 ErrorCode = 200
@@ -223,6 +244,24 @@ func (e ItemFilterType) Valid() bool {
 	case ItemFilterTypeNormal:
 		return true
 	case ItemFilterTypeRuthless:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ItemIncubatedItemTheme.
+const (
+	Egg  ItemIncubatedItemTheme = "egg"
+	Vaal ItemIncubatedItemTheme = "vaal"
+)
+
+// Valid indicates whether the value is a known member of the ItemIncubatedItemTheme enum.
+func (e ItemIncubatedItemTheme) Valid() bool {
+	switch e {
+	case Egg:
+		return true
+	case Vaal:
 		return true
 	default:
 		return false
@@ -521,6 +560,9 @@ type Character struct {
 	// Skills PoE2 only
 	Skills *[]Item `json:"skills,omitempty"`
 
+	// Squire PoE2 only
+	Squire *[]Item `json:"squire,omitempty"`
+
 	// Wickerman PoE1 only
 	Wickerman *[]Item `json:"wickerman,omitempty"`
 }
@@ -634,6 +676,30 @@ type CrucibleNode struct {
 	Tier *int `json:"tier,omitempty"`
 }
 
+// Data defines model for Data.
+type Data struct {
+	// Account account name of castle owner
+	Account               *string `json:"account,omitempty"`
+	AdjacentCastleIndices []int   `binding:"required" json:"adjacent_castle_indices"`
+	BlockX                int     `binding:"required" json:"block_x"`
+	BlockY                int     `binding:"required" json:"block_y"`
+
+	// Captured date time (ISO8601)
+	Captured   time.Time `binding:"required" json:"captured"`
+	Commanders int       `binding:"required" json:"commanders"`
+
+	// Faction Ezomyte, Maraketh, or Karui
+	Faction DataFaction `binding:"required" json:"faction"`
+	Flags   Flags       `binding:"required" json:"flags"`
+	Index   int         `binding:"required" json:"index"`
+
+	// RelativeStrength strength value between 0.0 and 1.0
+	RelativeStrength float32 `binding:"required" json:"relative_strength"`
+}
+
+// DataFaction Ezomyte, Maraketh, or Karui
+type DataFaction string
+
 // Depth defines model for Depth.
 type Depth struct {
 	Default *int `json:"default,omitempty"`
@@ -677,6 +743,15 @@ type Faction struct {
 // FactionId Faction1, Faction2, Faction3, or Faction4
 type FactionId string
 
+// Flags defines model for Flags.
+type Flags struct {
+	// BloodMoon always true if present
+	BloodMoon *bool `json:"BloodMoon,omitempty"`
+
+	// UnderAttack always true if present
+	UnderAttack *bool `json:"UnderAttack,omitempty"`
+}
+
 // GemPage defines model for GemPage.
 type GemPage struct {
 	Description *string         `json:"description,omitempty"`
@@ -694,6 +769,12 @@ type GemTab struct {
 // GetCharacterResponse defines model for GetCharacterResponse.
 type GetCharacterResponse struct {
 	Character *Character `json:"character,omitempty"`
+}
+
+// GetEndgameCastlesResponse defines model for GetEndgameCastlesResponse.
+type GetEndgameCastlesResponse struct {
+	Data []Data `binding:"required" json:"data"`
+	Meta []Meta `binding:"required" json:"meta"`
 }
 
 // GetExchangeMarketsResponse defines model for GetExchangeMarketsResponse.
@@ -830,6 +911,9 @@ type Item struct {
 
 	// Foreseeing always true if present
 	Foreseeing *bool `json:"foreseeing,omitempty"`
+
+	// Forgemarked PoE2 only; always true if present
+	Forgemarked *bool `json:"forgemarked,omitempty"`
 
 	// ForumNote user-generated text
 	ForumNote *string `json:"forum_note,omitempty"`
@@ -979,11 +1063,9 @@ type Item struct {
 	UtilityMods             *[]string `json:"utilityMods,omitempty"`
 
 	// Veiled always true if present
-	Veiled *bool `json:"veiled,omitempty"`
-
-	// VeiledMods random video identifier
-	VeiledMods *[]string `json:"veiledMods,omitempty"`
-	Verified   bool      `binding:"required" json:"verified"`
+	Veiled     *bool      `json:"veiled,omitempty"`
+	VeiledMods *[]ItemMod `json:"veiledMods,omitempty"`
+	Verified   bool       `binding:"required" json:"verified"`
 
 	// Vestigial PoE1 only; always true if present
 	Vestigial *bool `json:"vestigial,omitempty"`
@@ -1073,8 +1155,14 @@ type ItemIncubatedItem struct {
 	Level    int    `binding:"required" json:"level"`
 	Name     string `binding:"required" json:"name"`
 	Progress int    `binding:"required" json:"progress"`
-	Total    int    `binding:"required" json:"total"`
+
+	// Theme PoE2 only; vaal or egg
+	Theme *ItemIncubatedItemTheme `json:"theme,omitempty"`
+	Total int                     `binding:"required" json:"total"`
 }
+
+// ItemIncubatedItemTheme PoE2 only; vaal or egg
+type ItemIncubatedItemTheme string
 
 // ItemJewelData defines model for ItemJewelData.
 type ItemJewelData struct {
@@ -1108,15 +1196,27 @@ type ItemLogbookMod struct {
 type ItemMod struct {
 	Description string        `binding:"required" json:"description"`
 	Flags       *ItemModFlags `json:"flags,omitempty"`
+
+	// Image on veiled mods: represents a video identifier
+	Image *string `json:"image,omitempty"`
 }
 
 // ItemModFlags defines model for ItemModFlags.
 type ItemModFlags struct {
+	// Breach PoE2 only; always true if present
+	Breach *bool `json:"breach,omitempty"`
+
 	// Crafted always true if present
 	Crafted *bool `json:"crafted,omitempty"`
 
 	// Desecrated PoE2 only; always true if present
 	Desecrated *bool `json:"desecrated,omitempty"`
+
+	// Forgemark PoE2 only; always true if present
+	Forgemark *bool `json:"forgemark,omitempty"`
+
+	// Forgemarked PoE2 only; always true if present
+	Forgemarked *bool `json:"forgemarked,omitempty"`
 
 	// Fractured always true if present
 	Fractured *bool `json:"fractured,omitempty"`
@@ -1126,6 +1226,9 @@ type ItemModFlags struct {
 
 	// Rareonly PoE1 only; always true if present
 	Rareonly *bool `json:"rareonly,omitempty"`
+
+	// Veiled always true if present
+	Veiled *bool `json:"veiled,omitempty"`
 
 	// Vestigial PoE1 only; always true if present
 	Vestigial *bool `json:"vestigial,omitempty"`
@@ -1402,6 +1505,12 @@ type MercenarySkillSupport struct {
 	Icon string `binding:"required" json:"icon"`
 	Name string `binding:"required" json:"name"`
 	Tier int    `binding:"required" json:"tier"`
+}
+
+// Meta defines model for Meta.
+type Meta struct {
+	// LastUpdate date time (ISO8601)
+	LastUpdate time.Time `binding:"required" json:"last_update"`
 }
 
 // PassiveGroup defines model for PassiveGroup.
