@@ -1,6 +1,7 @@
 package controller
 
 import (
+	"bpl/client"
 	"bpl/repository"
 	"bpl/service"
 	"bpl/utils"
@@ -213,42 +214,42 @@ func (e *EventController) duplicateEventHandler() gin.HandlerFunc {
 }
 
 type EventCreate struct {
-	Id                   *int                   `json:"id"`
-	Name                 string                 `json:"name" binding:"required"`
-	IsCurrent            bool                   `json:"is_current"`
-	GameVersion          repository.GameVersion `json:"game_version" binding:"required"`
-	Patch                *string                `json:"patch"`
-	MaxSize              int                    `json:"max_size" binding:"required"`
-	WaitlistSize         int                    `json:"waitlist_size" binding:"required"`
-	EventStartTime       time.Time              `json:"event_start_time" binding:"required" format:"date-time"`
-	EventEndTime         time.Time              `json:"event_end_time" binding:"required" format:"date-time"`
-	ApplicationStartTime time.Time              `json:"application_start_time" binding:"required" format:"date-time"`
-	ApplicationEndTime   time.Time              `json:"application_end_time" binding:"required" format:"date-time"`
-	Public               bool                   `json:"is_public"`
-	Locked               bool                   `json:"is_locked"`
-	IsMainEvent          bool                   `json:"is_main_event"`
-	UsesMedals           bool                   `json:"uses_medals"`
-	MaxGroupSize         int                    `json:"max_group_size" binding:"required"`
+	Id                   *int               `json:"id"`
+	Name                 string             `json:"name" binding:"required"`
+	IsCurrent            bool               `json:"is_current"`
+	GameVersion          client.GameVersion `json:"game_version" binding:"required"`
+	Patch                *string            `json:"patch"`
+	MaxSize              int                `json:"max_size" binding:"required"`
+	WaitlistSize         int                `json:"waitlist_size" binding:"required"`
+	EventStartTime       time.Time          `json:"event_start_time" binding:"required" format:"date-time"`
+	EventEndTime         time.Time          `json:"event_end_time" binding:"required" format:"date-time"`
+	ApplicationStartTime time.Time          `json:"application_start_time" binding:"required" format:"date-time"`
+	ApplicationEndTime   time.Time          `json:"application_end_time" binding:"required" format:"date-time"`
+	Public               bool               `json:"is_public"`
+	Locked               bool               `json:"is_locked"`
+	IsMainEvent          bool               `json:"is_main_event"`
+	UsesMedals           bool               `json:"uses_medals"`
+	MaxGroupSize         int                `json:"max_group_size" binding:"required"`
 }
 
 type Event struct {
-	Id                   int                    `json:"id" binding:"required"`
-	Name                 string                 `json:"name" binding:"required"`
-	IsCurrent            bool                   `json:"is_current" binding:"required"`
-	GameVersion          repository.GameVersion `json:"game_version" binding:"required"`
-	Patch                *string                `json:"patch"`
-	MaxSize              int                    `json:"max_size" binding:"required"`
-	WaitlistSize         int                    `json:"waitlist_size" binding:"required"`
-	Teams                []*Team                `json:"teams" binding:"required"`
-	ApplicationStartTime time.Time              `json:"application_start_time" binding:"required" format:"date-time"`
-	ApplicationEndTime   time.Time              `json:"application_end_time" binding:"required" format:"date-time"`
-	EventStartTime       time.Time              `json:"event_start_time" binding:"required" format:"date-time"`
-	EventEndTime         time.Time              `json:"event_end_time" binding:"required" format:"date-time"`
-	Public               bool                   `json:"is_public" binding:"required"`
-	Locked               bool                   `json:"is_locked" binding:"required"`
-	IsMainEvent          bool                   `json:"is_main_event" binding:"required"`
-	UsesMedals           bool                   `json:"uses_medals" binding:"required"`
-	MaxGroupSize         int                    `json:"max_group_size" binding:"required,min=1"`
+	Id                   int                `json:"id" binding:"required"`
+	Name                 string             `json:"name" binding:"required"`
+	IsCurrent            bool               `json:"is_current" binding:"required"`
+	GameVersion          client.GameVersion `json:"game_version" binding:"required"`
+	Patch                *string            `json:"patch"`
+	MaxSize              int                `json:"max_size" binding:"required"`
+	WaitlistSize         int                `json:"waitlist_size" binding:"required"`
+	Teams                []*Team            `json:"teams" binding:"required"`
+	ApplicationStartTime time.Time          `json:"application_start_time" binding:"required" format:"date-time"`
+	ApplicationEndTime   time.Time          `json:"application_end_time" binding:"required" format:"date-time"`
+	EventStartTime       time.Time          `json:"event_start_time" binding:"required" format:"date-time"`
+	EventEndTime         time.Time          `json:"event_end_time" binding:"required" format:"date-time"`
+	Public               bool               `json:"is_public" binding:"required"`
+	Locked               bool               `json:"is_locked" binding:"required"`
+	IsMainEvent          bool               `json:"is_main_event" binding:"required"`
+	UsesMedals           bool               `json:"uses_medals" binding:"required"`
+	MaxGroupSize         int                `json:"max_group_size" binding:"required,min=1"`
 }
 
 func (e *EventCreate) toModel() *repository.Event {

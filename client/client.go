@@ -13,6 +13,13 @@ import (
 	"time"
 )
 
+type GameVersion string
+
+const (
+	PoE1 GameVersion = "poe1"
+	PoE2 GameVersion = "poe2"
+)
+
 type PriorityMutex struct {
 	dataMutex         *sync.Mutex
 	nextToAccess      *sync.Mutex

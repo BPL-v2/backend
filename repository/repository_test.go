@@ -119,7 +119,7 @@ func createTestEvent() *Event {
 		Name:                 "test-event",
 		MaxSize:              10,
 		IsCurrent:            true,
-		GameVersion:          PoE2,
+		GameVersion:          client.PoE2,
 		ApplicationStartTime: time.Now().Add(-time.Hour),
 		ApplicationEndTime:   time.Now().Add(time.Hour),
 		EventStartTime:       time.Now(),
@@ -348,7 +348,7 @@ func TestEventRepository_FindAll(t *testing.T) {
 		e := &Event{
 			Name:                 fmt.Sprintf("event%d", i),
 			MaxSize:              10,
-			GameVersion:          PoE2,
+			GameVersion:          client.PoE2,
 			ApplicationStartTime: time.Now(),
 			ApplicationEndTime:   time.Now(),
 			EventStartTime:       time.Now(),
@@ -509,9 +509,9 @@ func TestTeamRepository_GetNumbersOfPastEventsParticipatedByUsers(t *testing.T) 
 	repo := &TeamRepositoryImpl{DB: db}
 
 	// Create two past events
-	past1 := &Event{Name: "past1", MaxSize: 10, GameVersion: PoE2, IsCurrent: false,
+	past1 := &Event{Name: "past1", MaxSize: 10, GameVersion: client.PoE2, IsCurrent: false,
 		ApplicationStartTime: time.Now(), ApplicationEndTime: time.Now(), EventStartTime: time.Now(), EventEndTime: time.Now()}
-	past2 := &Event{Name: "past2", MaxSize: 10, GameVersion: PoE2, IsCurrent: false,
+	past2 := &Event{Name: "past2", MaxSize: 10, GameVersion: client.PoE2, IsCurrent: false,
 		ApplicationStartTime: time.Now(), ApplicationEndTime: time.Now(), EventStartTime: time.Now(), EventEndTime: time.Now()}
 	db.Create(past1)
 	db.Create(past2)
@@ -1297,13 +1297,13 @@ func TestCharacterPob_HasEqualStats(t *testing.T) {
 
 func TestEvent_GetRealm(t *testing.T) {
 	t.Run("PoE2 returns realm", func(t *testing.T) {
-		event := &Event{GameVersion: PoE2}
+		event := &Event{GameVersion: client.PoE2}
 		realm := event.GetRealm()
 		require.NotNil(t, realm)
 	})
 
 	t.Run("PoE1 returns nil", func(t *testing.T) {
-		event := &Event{GameVersion: PoE1}
+		event := &Event{GameVersion: client.PoE1}
 		realm := event.GetRealm()
 		assert.Nil(t, realm)
 	})
@@ -1447,7 +1447,7 @@ func TestEventRepository_SaveEvent(t *testing.T) {
 	event := &Event{
 		Name:                 "save-test",
 		MaxSize:              20,
-		GameVersion:          PoE1,
+		GameVersion:          client.PoE1,
 		ApplicationStartTime: time.Now(),
 		ApplicationEndTime:   time.Now().Add(time.Hour),
 		EventStartTime:       time.Now(),
@@ -1682,7 +1682,7 @@ func TestActivityRepository_GetActivityHistoryForUsers(t *testing.T) {
 	repo := &ActivityRepositoryImpl{DB: db}
 	event1 := createTestEvent()
 	event2 := &Event{
-		Name: "event2", MaxSize: 10, IsCurrent: false, GameVersion: PoE2,
+		Name: "event2", MaxSize: 10, IsCurrent: false, GameVersion: client.PoE2,
 		ApplicationStartTime: time.Now(), ApplicationEndTime: time.Now().Add(time.Hour),
 		EventStartTime: time.Now(), EventEndTime: time.Now().Add(24 * time.Hour),
 	}
@@ -1885,7 +1885,7 @@ func TestAtlasRepository_GetEventIdsWithAtlasHistory(t *testing.T) {
 	repo := &AtlasRepositoryImpl{DB: db}
 	withHistory := createTestEvent()
 	onlyFinal := &Event{
-		Name: "final trees only", MaxSize: 10, GameVersion: PoE2,
+		Name: "final trees only", MaxSize: 10, GameVersion: client.PoE2,
 		ApplicationStartTime: time.Now(), ApplicationEndTime: time.Now().Add(time.Hour),
 		EventStartTime: time.Now(), EventEndTime: time.Now().Add(24 * time.Hour),
 	}

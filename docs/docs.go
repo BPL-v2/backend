@@ -8304,7 +8304,7 @@ const docTemplate = `{
         },
         "/pob-import": {
             "get": {
-                "description": "Resolves a Path of Building share link (Maxroll, pobb.in, pob.codes, PoE Ninja, Pastebin.com, PastebinP.com, Rentry.co, poedb.tw) into its raw PoB export code",
+                "description": "Resolves a Path of Building share link (Maxroll, pobb.in, pob.codes, PoE Ninja, Pastebin.com, PastebinP.com, Rentry.co, poedb.tw) or a poe.ninja character page into its raw PoB export code",
                 "operationId": "ImportPoBFromShareLink",
                 "parameters": [
                     {

@@ -257,7 +257,7 @@ func (s *PlayerFetchingService) UpdateCharacter(player *parser.PlayerUpdate, eve
 }
 
 func (s *PlayerFetchingService) UpdateLeagueAccount(player *parser.PlayerUpdate, event *repository.Event) {
-	if event.GameVersion == repository.PoE2 {
+	if event.GameVersion == client.PoE2 {
 		return
 	}
 	leagueAccount, err := s.poeClient.GetLeagueAccount(player.Token, player.UserId, event.Name)
