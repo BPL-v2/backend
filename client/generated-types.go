@@ -748,8 +748,20 @@ type Flags struct {
 	// BloodMoon always true if present
 	BloodMoon *bool `json:"BloodMoon,omitempty"`
 
+	// Destroyed a destroyed castle is no longer in play; always true if present
+	Destroyed *bool `json:"Destroyed,omitempty"`
+
+	// HasWeapon always true if present
+	HasWeapon *bool `json:"HasWeapon,omitempty"`
+
 	// UnderAttack always true if present
 	UnderAttack *bool `json:"UnderAttack,omitempty"`
+
+	// WeaponPrepared always true if present
+	WeaponPrepared *bool `json:"WeaponPrepared,omitempty"`
+
+	// WeaponPreparing always true if present
+	WeaponPreparing *bool `json:"WeaponPreparing,omitempty"`
 }
 
 // GemPage defines model for GemPage.
