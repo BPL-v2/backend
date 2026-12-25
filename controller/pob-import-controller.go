@@ -13,7 +13,7 @@ func setupPoBImportController() []RouteInfo {
 }
 
 // @id ImportPoBFromShareLink
-// @Description Resolves a Path of Building share link (Maxroll, pobb.in, pob.codes, PoE Ninja, Pastebin.com, PastebinP.com, Rentry.co, poedb.tw) into its raw PoB export code
+// @Description Resolves a Path of Building share link (Maxroll, pobb.in, pob.codes, PoE Ninja, Pastebin.com, PastebinP.com, Rentry.co, poedb.tw) or a poe.ninja character page into its raw PoB export code
 // @Tags items
 // @Produce plain
 // @Param url query string true "Share link URL"
@@ -28,7 +28,7 @@ func getPoBImportHandler() gin.HandlerFunc {
 		}
 		code, err := client.FetchPoBFromShareLink(shareUrl)
 		if err != nil {
-			c.JSON(400, gin.H{"error": err.Error()})
+			respondError(c, err)
 			return
 		}
 		c.String(200, code)
