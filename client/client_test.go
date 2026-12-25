@@ -378,5 +378,6 @@ func TestFetchPoBFromShareLink_Errors(t *testing.T) {
 		require.Error(t, err, tc.url)
 		assert.Equal(t, tc.status, apperr.Status(err), "%s: %v", tc.url, err)
 		assert.NotContains(t, err.Error(), "not a build", tc.url)
+		assert.NotContains(t, err.Error(), "http", "%s: the error must not show the URLs we request", tc.url)
 	}
 }

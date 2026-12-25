@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"strings"
@@ -41,7 +42,13 @@ type PoBShareLink struct {
 // The longest PoB exports are a few hundred KB.
 const maxPoBShareResponseSize = 4 << 20
 
-var errUnrecognizedShareLink = apperr.New(apperr.ErrInvalid, "unrecognized PoB share link")
+// Messages for the user: the URLs we request are logged, not shown.
+var (
+	errUnrecognizedShareLink = apperr.New(apperr.ErrInvalid, "unrecognized PoB share link")
+	errNoBuildFound          = apperr.New(apperr.ErrNotFound, "no build could be found for this link")
+	errNoPoBExport           = apperr.New(apperr.ErrInvalid, "this link does not contain a Path of Building export")
+	errShareSiteFailed       = apperr.New(apperr.ErrUpstream, "the build could not be loaded from this link, try again later")
+)
 
 // ParsePoBShareLink recognises a share link of one of the PoBShareSites.
 func ParsePoBShareLink(rawURL string) (*PoBShareLink, error) {
@@ -108,7 +115,8 @@ func (l *PoBShareLink) FetchPoB() (string, error) {
 	code := strings.Join(strings.Fields(string(body)), "")
 	// DecodePoBExport's errors contain the whole input, so don't pass them on
 	if _, err := DecodePoBExport(code); err != nil {
-		return "", apperr.New(apperr.ErrInvalid, fmt.Sprintf("%s does not contain a Path of Building export", downloadURL))
+		slog.Warn("PoB share link has no PoB export", "url", downloadURL)
+		return "", errNoPoBExport
 	}
 	return code, nil
 }
@@ -165,21 +173,25 @@ func fetchBody(requestURL string) ([]byte, error) {
 	request.Header.Set("User-Agent", "bpl-pob-import")
 	response, err := httpClient.Do(request)
 	if err != nil {
-		return nil, fmt.Errorf("%w: could not reach %s", apperr.ErrUpstream, requestURL)
+		slog.Warn("PoB share link request failed", "url", requestURL, "error", err)
+		return nil, errShareSiteFailed
 	}
 	defer utils.Closer(response.Body)()
 	switch {
 	case response.StatusCode == http.StatusNotFound:
-		return nil, apperr.New(apperr.ErrNotFound, fmt.Sprintf("no build found at %s", requestURL))
+		return nil, errNoBuildFound
 	case response.StatusCode != http.StatusOK:
-		return nil, fmt.Errorf("%w: %s returned status %d", apperr.ErrUpstream, requestURL, response.StatusCode)
+		slog.Warn("PoB share link request failed", "url", requestURL, "status", response.StatusCode)
+		return nil, errShareSiteFailed
 	}
 	body, err := io.ReadAll(io.LimitReader(response.Body, maxPoBShareResponseSize+1))
 	if err != nil {
-		return nil, fmt.Errorf("%w: failed to read the response of %s", apperr.ErrUpstream, requestURL)
+		slog.Warn("PoB share link response could not be read", "url", requestURL, "error", err)
+		return nil, errShareSiteFailed
 	}
 	if len(body) > maxPoBShareResponseSize {
-		return nil, fmt.Errorf("%w: the response of %s is too large", apperr.ErrUpstream, requestURL)
+		slog.Warn("PoB share link response is too large", "url", requestURL)
+		return nil, errShareSiteFailed
 	}
 	return body, nil
 }
@@ -191,7 +203,8 @@ func fetchJSON[T any](requestURL string) (T, error) {
 		return result, err
 	}
 	if err := json.Unmarshal(body, &result); err != nil {
-		return result, fmt.Errorf("%w: failed to decode the response of %s", apperr.ErrUpstream, requestURL)
+		slog.Warn("PoB share link response could not be decoded", "url", requestURL, "error", err)
+		return result, errShareSiteFailed
 	}
 	return result, nil
 }

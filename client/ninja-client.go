@@ -1,7 +1,6 @@
 package client
 
 import (
-	"bpl/apperr"
 	"bpl/utils"
 	"fmt"
 	"net/url"
@@ -89,7 +88,7 @@ func ninjaCharacterPoBURL(link *NinjaLink) (string, error) {
 		return s.URL == character.League && s.Type == character.Type
 	})
 	if !found {
-		return "", apperr.New(apperr.ErrNotFound, fmt.Sprintf("PoE Ninja has no builds for league %q", character.League))
+		return "", errNoBuildFound
 	}
 	query := url.Values{
 		"account":  {character.Account},
