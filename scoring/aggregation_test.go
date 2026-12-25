@@ -2,100 +2,50 @@ package scoring
 
 import (
 	"bpl/repository"
+	"bpl/testdb"
+	"context"
 	"fmt"
 	"log"
+	"os"
 	"testing"
 	"time"
 
-	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
-	"gorm.io/gorm/logger"
-	"gorm.io/gorm/schema"
 
-	"github.com/ory/dockertest/v3"
 	"github.com/stretchr/testify/assert"
 )
 
 var db *gorm.DB
 
 func TestMain(m *testing.M) {
-	pool, err := dockertest.NewPool("")
+	var stop func()
+	var err error
+	db, stop, err = testdb.Start(context.Background())
 	if err != nil {
-		log.Fatalf("Could not construct pool: %s", err)
+		log.Fatal(err)
 	}
-	// uses pool to try to connect to Docker
-	err = pool.Client.Ping()
+	err = db.AutoMigrate(
+		&repository.Event{},
+		&repository.Objective{},
+		&repository.Condition{},
+		&repository.Team{},
+		&repository.User{},
+		&repository.TeamUser{},
+		&repository.StashChange{},
+		&repository.ObjectiveMatch{},
+		&repository.Submission{},
+		&repository.ClientCredentials{},
+		&repository.Signup{},
+		&repository.Oauth{},
+		&repository.KafkaConsumer{},
+	)
 	if err != nil {
-		log.Fatalf("Could not connect to Docker: %s", err)
+		stop()
+		log.Fatalf("AutoMigrate failed: %v", err)
 	}
-	// pulls an image, creates a container based on it and runs it
-	resource, err := pool.Run("postgres", "17.2-alpine", []string{"POSTGRES_USER=postgres", "POSTGRES_PASSWORD=postgres", "DATABASE_NAME=postgres"})
-	if err != nil {
-		log.Fatalf("Could not start resource: %s", err)
-	}
-	err = resource.Expire(600) // Tell docker to hard kill the container in 10 minutes
-	if err != nil {
-		log.Fatalf("Could not set resource expiration: %s", err)
-	}
-	sqlInfo := fmt.Sprintf(
-		"host=localhost port=%s user=postgres password=postgres dbname=postgres sslmode=disable search_path=bpl2",
-		resource.GetPort("5432/tcp"))
-	// exponential backoff-retry, because the application in the container might not be ready to accept connections yet
-	if err := pool.Retry(func() error {
-		var err error
-		db, err = gorm.Open(postgres.Open(sqlInfo), &gorm.Config{
-			NamingStrategy: schema.NamingStrategy{
-				TablePrefix:   "bpl2.",
-				SingularTable: false,
-			},
-			Logger: logger.Default.LogMode(logger.Silent),
-		})
-
-		if err != nil {
-			return err
-		}
-		db.Exec(`CREATE SCHEMA IF NOT EXISTS bpl2`)
-		// for _, query := range enumQueries {
-		// 	x := db.Exec(query)
-		// 	if x.Error != nil {
-		// 		if strings.Contains(x.Error.Error(), "already exists") {
-		// 			continue
-		// 		}
-		// 	}
-		// }
-		err = db.AutoMigrate(
-			&repository.Event{},
-			&repository.Objective{},
-			&repository.Condition{},
-			&repository.Team{},
-			&repository.User{},
-			&repository.TeamUser{},
-			&repository.StashChange{},
-			&repository.ObjectiveMatch{},
-			&repository.Submission{},
-			&repository.ClientCredentials{},
-			&repository.Signup{},
-			&repository.Oauth{},
-			&repository.KafkaConsumer{},
-		)
-		if err != nil {
-			fmt.Println("Error in AutoMigrate: ", err)
-		}
-
-		return err
-
-	}); err != nil {
-		log.Fatalf("Could not connect to database: %s", err)
-	}
-
-	// as of go1.15 testing.M returns the exit code of m.Run(), so it is safe to use defer here
-	defer func() {
-		if err := pool.Purge(resource); err != nil {
-			log.Fatalf("Could not purge resource: %s", err)
-		}
-
-	}()
-	m.Run()
+	code := m.Run()
+	stop()
+	os.Exit(code)
 }
 
 func TearDown() {

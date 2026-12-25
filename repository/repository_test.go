@@ -1,21 +1,20 @@
 package repository
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"log"
+	"os"
 	"testing"
 	"time"
 
 	"bpl/client"
+	"bpl/testdb"
 
-	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
-	"gorm.io/gorm/logger"
-	"gorm.io/gorm/schema"
 
 	"github.com/lib/pq"
-	"github.com/ory/dockertest/v3"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -23,74 +22,40 @@ import (
 var db *gorm.DB
 
 func TestMain(m *testing.M) {
-	pool, err := dockertest.NewPool("")
+	var stop func()
+	var err error
+	db, stop, err = testdb.Start(context.Background())
 	if err != nil {
-		log.Fatalf("Could not construct pool: %s", err)
+		log.Fatal(err)
 	}
-	err = pool.Client.Ping()
+	err = db.AutoMigrate(
+		&Event{},
+		&Objective{},
+		&Condition{},
+		&Team{},
+		&TeamIcon{},
+		&User{},
+		&TeamUser{},
+		&StashChange{},
+		&ObjectiveMatch{},
+		&Submission{},
+		&ClientCredentials{},
+		&Signup{},
+		&Oauth{},
+		&KafkaConsumer{},
+		&ScoringRule{},
+		&ObjectiveScoringRule{},
+		&Character{},
+		&CharacterPob{},
+		&ChangeId{},
+	)
 	if err != nil {
-		log.Fatalf("Could not connect to Docker: %s", err)
+		stop()
+		log.Fatalf("AutoMigrate failed: %v", err)
 	}
-	resource, err := pool.Run("postgres", "17.2-alpine", []string{"POSTGRES_USER=postgres", "POSTGRES_PASSWORD=postgres", "DATABASE_NAME=postgres"})
-	if err != nil {
-		log.Fatalf("Could not start resource: %s", err)
-	}
-	err = resource.Expire(600)
-	if err != nil {
-		log.Fatalf("Could not set resource expiration: %s", err)
-	}
-	sqlInfo := fmt.Sprintf(
-		"host=localhost port=%s user=postgres password=postgres dbname=postgres sslmode=disable search_path=bpl2",
-		resource.GetPort("5432/tcp"))
-
-	if err := pool.Retry(func() error {
-		var err error
-		db, err = gorm.Open(postgres.Open(sqlInfo), &gorm.Config{
-			NamingStrategy: schema.NamingStrategy{
-				TablePrefix:   "bpl2.",
-				SingularTable: false,
-			},
-			Logger: logger.Default.LogMode(logger.Silent),
-		})
-		if err != nil {
-			return err
-		}
-		db.Exec(`CREATE SCHEMA IF NOT EXISTS bpl2`)
-		err = db.AutoMigrate(
-			&Event{},
-			&Objective{},
-			&Condition{},
-			&Team{},
-			&TeamIcon{},
-			&User{},
-			&TeamUser{},
-			&StashChange{},
-			&ObjectiveMatch{},
-			&Submission{},
-			&ClientCredentials{},
-			&Signup{},
-			&Oauth{},
-			&KafkaConsumer{},
-			&ScoringRule{},
-			&ObjectiveScoringRule{},
-			&Character{},
-			&CharacterPob{},
-			&ChangeId{},
-		)
-		if err != nil {
-			fmt.Println("Error in AutoMigrate: ", err)
-		}
-		return err
-	}); err != nil {
-		log.Fatalf("Could not connect to database: %s", err)
-	}
-
-	defer func() {
-		if err := pool.Purge(resource); err != nil {
-			log.Fatalf("Could not purge resource: %s", err)
-		}
-	}()
-	m.Run()
+	code := m.Run()
+	stop()
+	os.Exit(code)
 }
 
 func tearDown() {
